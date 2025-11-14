@@ -8,6 +8,9 @@ require("dotenv").config();
 
 const app = express();
 
+// serve uploaded images
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
 app.use(express.json());
 app.use(cookieParser());
 
@@ -25,7 +28,7 @@ const blog_route = require("./routes/blogRoute");
 
 app.use("/api/blogs", blog_route);
 
-app.use('/uploads', express.static('uploads'));
+// app.use('/uploads', express.static('uploads'));
 
 app.use("/", (req, res) => {
     return res.status(200).send({ message: "Welcome to backend" });

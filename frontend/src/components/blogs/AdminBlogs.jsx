@@ -631,21 +631,23 @@ const BlogModalPage = () => {
         if (fileInput) fileInput.value = "";
     };
 
-    // const resetForm = () => {
-    //     setFormData({
-    //         title: "",
-    //         date: getTodayDate(),
-    //         author: profile.firstName,
-    //         tags: "",
-    //         content: "",
+    const resetForm = () => {
+    setFormData({
+        title: "",
+        date: getTodayDate(),
+        author: "",       // <--- FIXED (remove profile.firstName)
+        tags: "",
+        content: "",
+    });
 
-    //     });
-    //     setImage(null);
-    //     setImagePreview(null);
-    //     setIsEditing(false);
-    //     setEditingBlogId(null);
-    //     if (editor) editor.commands.setContent("");
-    // };
+    setImage(null);
+    setImagePreview(null);
+    setIsEditing(false);
+    setEditingBlogId(null);
+
+    if (editor) editor.commands.setContent("");
+};
+
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -675,7 +677,7 @@ const BlogModalPage = () => {
             }
 
             setShowModal(false);
-            // resetForm();
+            resetForm();
             fetchBlogs();
 
         } catch (err) {
@@ -699,11 +701,15 @@ const BlogModalPage = () => {
         }
     };
 
+    useEffect(() => {
+        fetchBlogs();
+    }, []);
+
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to delete this blog?")) return;
         try {
             await axios.delete(
-                `${import.meta.env.VITE_BACKEND_URL}/api/blogs/blogs/${id}`
+                `${import.meta.env.VITE_BACKEND_URL}/api/blogs/${id}`
             );
             toast.success("Blog deleted successfully");
             fetchBlogs();
@@ -711,6 +717,37 @@ const BlogModalPage = () => {
             console.error("Error deleting blog:", error);
             toast.error("Failed to delete blog.");
         }
+    };
+
+    const handleEdit = (blog) => {
+        setFormData({
+            title: blog.title,
+            date: blog.date ? blog.date.split("T")[0] : getTodayDate(),
+            author: blog.author,
+            tags: Array.isArray(blog.tags) ? blog.tags.join(", ") : blog.tags,
+            content: blog.content,
+
+        });
+
+        setImagePreview(
+            blog.image
+                ? `${import.meta.env.VITE_BACKEND_URL}/${blog.image.replace(
+                    /\\/g,
+                    "/"
+                )}`
+                : null
+        );
+
+        setEditingBlogId(blog._id);
+        setIsEditing(true);
+        setShowModal(true);
+
+        setTimeout(() => {
+            if (editor) {
+                editor.commands.setContent(blog.content || "");
+                editor.commands.focus();
+            }
+        }, 100);
     };
 
     return (

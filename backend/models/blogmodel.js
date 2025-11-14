@@ -7,7 +7,7 @@ const blogSchema = new mongoose.Schema(
   {
     title: { type: String, required: true },
     date: { type: Date, required: true },
-    author: { type: String,  },
+    author: { type: String, },
     tags: [{ type: String }],
     content: { type: String },
     image: { type: String },
@@ -21,9 +21,9 @@ const blogSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  } 
+  }
 
-  
+
 
 );
 
@@ -31,11 +31,9 @@ const blogSchema = new mongoose.Schema(
 blogSchema.pre("findOneAndDelete", async function (next) {
   const blog = await this.model.findOne(this.getFilter());
   if (blog && blog.image) {
-    const imagePath = path.join(process.cwd(), blog.image);
+    const imagePath = path.join(__dirname, "..", blog.image);  // ← FIXED
     fs.unlink(imagePath, (err) => {
-      if (err && err.code !== "ENOENT") {
-        console.error("Error deleting image file:", err);
-      }
+      if (err && err.code !== "ENOENT") console.error("Error deleting image:", err);
     });
   }
   next();
